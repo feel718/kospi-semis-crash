@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코스피 폭락은 반도체 두 종목의 이야기였나</title>
+<meta name="claude:search" content="2026년 코스피 급등과 폭락을 종목·업종 단위로 분해한 데이터 분석 포트폴리오 페이지. 결론과 핵심 수치, 가설별 검정 결과 표, 시가총액 기여도·쏠림·시장 폭·업종 낙폭 차트를 차례로 읽는다. 흰 바탕에 파랑(반도체 두 종목)과 주황(나머지 종목)을 고정한 신문 그래픽 스타일의 보고서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  차분한 분석 보고서, 결론 먼저
+   IDEA   증권면 그래픽 데스크의 한 장짜리 해설
+   PICTURE 두 종목 vs 나머지 시총 기여 막대, 두 종목 제외 지수 선
+   COLOUR 흰 바탕, 먹색, 파랑=반도체 두 종목, 주황=나머지, 초록=동일가중
+   TYPE   Noto Sans KR, 4단계 크기 / LAYOUT 980px 한 단, 표는 좁은 화면에서 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#191919,#ececec);--mut:light-dark(#5f5f5f,#a9a9a9);--line:light-dark(#e3e3e3,#2c3036);--card:light-dark(#f7f8fa,#1b1e23);--blue:#257de0;--org:#f47230;--grn:#00a884;--ok:light-dark(#0a7d24,#5bd07a);--warn:light-dark(#b26b00,#f0b65a);--bad:light-dark(#c62828,#ff7b7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR","NanumBarunGothic",system-ui,sans-serif;overflow-x:clip}
+.pf{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.kicker{font-size:13px;color:var(--mut)}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.15;margin:6px 0 12px;text-wrap:balance;font-weight:700}
+.lede{font-size:18px;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mut)}.meta b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:10px;margin:14px 0 0}
+h2{font-size:22px;margin:44px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--blue);line-height:1.3}
+h3{font-size:17px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.summary{margin-top:22px;border-left:4px solid var(--blue)}.summary h2{border:0;margin:0 0 6px;padding:0}
+.summary ol{margin:0;padding-left:1.3em}.summary li{margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpis .card{padding:12px 14px}.kl{font-size:13px;color:var(--mut)}.kv{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.2;margin:2px 0;white-space:nowrap}.ks{font-size:13px;color:var(--mut)}
+.kv.b{color:var(--blue)}.kv.o{color:var(--org)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500;background:var(--card)}
+td.k{white-space:nowrap;font-weight:500}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;white-space:nowrap;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+figure{margin:18px 0 0}figure img{width:100%;display:block;border-radius:6px;background:#fff}
+figcaption{font-size:15px;margin-top:8px}figcaption b{font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scroll{overflow-x:auto}
+details{margin-top:12px}summary{cursor:pointer;font-weight:500}dt{font-weight:500;margin-top:8px}dd{margin:0;color:var(--mut)}
+.foot{margin-top:40px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);white-space:normal}.stack td:empty{display:none}}
+@media print{h2{break-after:avoid}.card,figure,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="pf">
+<header>
+  <div class="kicker">데이터 분석 포트폴리오 · 개인 프로젝트 · 2026년 12월</div>
+  <h1>코스피 폭락은 반도체 두 종목의 이야기였나</h1>
+  <p class="lede">금융위원회 주식시세·지수시세(공공데이터포털)로 2026년 코스피의 급등(+116%)과 폭락(−48%)을 종목·업종 단위로 분해했습니다.</p>
+  <div class="meta">
+    <span><b>데이터</b> 금융위원회 주식시세정보·지수시세정보 (data.go.kr)</span>
+    <span><b>범위</b> 2025-12-30 ~ 2026-12-10, 코스피 961종목 × 232거래일, 업종지수 23개</span>
+    <span><b>도구</b> Python (pandas, scipy, matplotlib)</span>
+    <span><b>역할</b> 1인 진행 (수집부터 결론까지)</span>
+  </div>
+  <p class="note">공개 시세 데이터로 시장 구조를 살펴본 분석이며, 특정 종목이나 업종의 매수·매도를 권하는 투자 조언이 아닙니다.</p>
+</header>
+
+<div class="card summary">
+  <h2>핵심 결론</h2>
+  <ol>
+    <li><b>폭락기 시가총액 감소분 3,602조 원 중 69%(2,493조 원)가 삼성전자(우선주 포함)·SK하이닉스 몫</b>이었습니다. 오를 때도 마찬가지로 상승기 증가분의 77%를 두 종목이 만들었습니다.</li>
+    <li>그렇다고 <b>두 종목만의 이야기는 아니었습니다.</b> 두 종목을 뺀 코스피도 폭락기에 35% 떨어져, 코스피 낙폭(48.5%)의 73%에 이르렀습니다. SK스퀘어·삼성전기 같은 반도체 연관 대형주가 함께 무너졌기 때문입니다.</li>
+    <li><b>진짜 쏠림은 '종목 수'에서 보였습니다.</b> 코스피가 두 배 넘게 오른 상승기에 오른 종목은 3분의 1뿐이었고, 모든 종목을 같은 비중으로 담은 동일가중 지수는 +1%에 그쳤습니다. 등락 종목 누적선은 지수 고점보다 약 8주 먼저 꺾였습니다.</li>
+  </ol>
+</div>
+
+<div class="kpis">
+  <div class="card"><div class="kl">폭락기 시총 감소 중 두 종목 몫</div><div class="kv b">69%</div><div class="ks">2,493조 / 3,602조 원</div></div>
+  <div class="card"><div class="kl">두 종목 시총 비중 (연초 → 고점)</div><div class="kv b">36% → 58%</div><div class="ks">최대 59.7% (6월 25일)</div></div>
+  <div class="card"><div class="kl">폭락기 수익률, 두 종목 제외</div><div class="kv o">−35.3%</div><div class="ks">코스피 −48.5%</div></div>
+  <div class="card"><div class="kl">상승기에 오른 종목 비율</div><div class="kv">33%</div><div class="ks">코스피보다 더 오른 종목 3.8%</div></div>
+</div>
+
+<section>
+  <h2>1. 배경과 목표</h2>
+  <p>코스피는 2026년 6월 22일 사상 최고치 9,114를 찍은 뒤 11월 25일 4,698까지 48% 떨어졌습니다. 고점에서 40% 아래로 내려가는 데 92거래일밖에 걸리지 않았습니다. 언론은 원인으로 삼성전자·SK하이닉스의 시가총액 쏠림(50% 이상)을 꼽았습니다. 이 분석은 "코스피의 상승과 폭락은 사실상 반도체 두 종목의 이야기였다"는 말이 데이터로 맞는지 세 가지 질문으로 확인했습니다.</p>
+  <ol>
+    <li><b>얼마나 두 종목 몫이었나?</b> 시가총액 변화를 종목별로 나누면 두 종목 비중은 몇 %인지</li>
+    <li><b>두 종목을 빼면 시장은 어땠나?</b> 두 종목 제외 지수, 동일가중 지수를 직접 만들어 비교</li>
+    <li><b>쏠림은 어디까지 퍼졌나?</b> 오른 종목 수(시장 폭)와 업종별 낙폭</li>
+  </ol>
+</section>
+
+<section>
+  <h2>2. 사용 데이터</h2>
+  <div class="scroll"><table><tbody>
+    <tr><td class="k">출처</td><td>금융위원회_주식시세정보(15094808), 금융위원회_지수시세정보(15094807), 공공데이터포털 오픈 API</td></tr>
+    <tr><td class="k">범위</td><td>2025-12-30(전년 마지막 거래일) ~ 2026-12-10, 코스피 상장 961종목 일별 시세 21.9만 행, KRX 지수 일별 시세 3.9만 행</td></tr>
+    <tr><td class="k">수집</td><td>기간 조회 API를 5,000행 단위로 44쪽 호출. 연결이 자주 끊겨 받은 쪽을 저장해 두고 이어받도록 수집 코드를 만듦</td></tr>
+    <tr><td class="k">검증</td><td>종목 시가총액 합계가 지수시세의 '코스피 상장시가총액'과 모든 날 일치. 직접 계산한 시총가중 지수와 공식 코스피의 일간 수익률 상관 0.9999</td></tr>
+    <tr><td class="k">이용허락</td><td>공공누리 4유형(변경금지). 원자료는 저장소에 넣지 않고 수집 코드와 집계 결과만 공개</td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <h2>3. 분석 기준과 그렇게 정한 이유</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>기준</th><th>정한 값</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td class="k">구간</td><td>상승기 12.30~6.22, 폭락기 6.22~11.25, 반등기 11.25~12.10</td><td>언론 보도(저점 11월 20일) 대신 지수 종가로 고점·저점을 다시 찾아 확정</td></tr>
+      <tr><td class="k">두 종목</td><td>삼성전자 + 삼성전자우 + SK하이닉스</td><td>우선주도 같은 회사 몫이라 포함. 보통주만 본 결과도 함께 제시(폭락기 67%)</td></tr>
+      <tr><td class="k">기여도</td><td>종목 시총 변화 ÷ 코스피 전체 시총 변화</td><td>지수 포인트보다 '돈이 어디서 사라졌나'를 바로 읽을 수 있음. 구간 중 상장·폐지 효과는 따로 분리</td></tr>
+      <tr><td class="k">두 종목 제외 지수</td><td>전일 시총을 가중치로 나머지 종목 등락률 평균</td><td>공식 코스피와 같은 방식에서 두 종목만 빼야 차이가 두 종목 효과가 됨</td></tr>
+      <tr><td class="k">동일가중 지수</td><td>모든 종목 등락률 단순 평균, ±30% 밖은 잘라냄</td><td>'보통 종목'의 경험을 보기 위해. 신규 상장 첫날 같은 극단값이 평균을 흔들지 않게</td></tr>
+      <tr><td class="k">집중도</td><td>HHI = Σ 종목 비중² × 10,000</td><td>두 종목만이 아니라 시장 전체가 몇 종목에 몰렸는지를 한 숫자로 보기 위해</td></tr>
+      <tr><td class="k">업종</td><td>코스피 업종지수 23개, 폭락기 일간 수익률의 전기전자 지수와 상관</td><td>반도체와 '같이 움직인 정도'를 업종마다 같은 잣대로 재기 위해</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>4. 가설과 검정 결과</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>가설</th><th>검정 방법</th><th>결과</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>H1</td><td>폭락기 시총 감소분의 절반 이상은 두 종목 몫이다</td><td>종목별 시총 변화 분해</td><td><span class="badge ok">채택</span></td><td>69% (보통주만 67%). 상위 10종목이 84%</td></tr>
+      <tr><td>H2</td><td>상승기에도 두 종목이 상승분의 절반 이상을 만들었다</td><td>같은 분해, 비중·HHI 추이</td><td><span class="badge ok">채택</span></td><td>77%. 두 종목 비중 36.1% → 58.1%, HHI 655 → 1,590</td></tr>
+      <tr><td>H3</td><td>두 종목을 뺀 코스피는 하락 폭이 절반 이하였다</td><td>두 종목 제외·동일가중 지수 직접 계산</td><td><span class="badge bad">기각</span></td><td>두 종목 제외 −35.3%로 코스피 낙폭의 73%. 동일가중은 −14.8%</td></tr>
+      <tr><td>H4</td><td>상승기에도 오른 종목은 소수였다</td><td>구간별 상승 종목 비율, 등락 종목 누적선</td><td><span class="badge ok">채택</span></td><td>945종목 중 33%만 상승, 중앙값 −8.9%. 누적선은 4월 29일 정점</td></tr>
+      <tr><td>H5</td><td>반도체와 함께 움직인 업종일수록 더 떨어졌다</td><td>업종별 전기전자 상관 vs 폭락기 수익률, 순위상관</td><td><span class="badge ok">채택</span></td><td>순위상관 −0.75 (p&lt;0.001, 업종 22개)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>5. 결과 자세히 보기</h2>
+
+  <figure><img src="../figures/fig3_contrib.png" alt="구간별 코스피 시가총액 변화를 두 종목과 나머지로 나눈 막대 차트">
+  <figcaption><b>H1·H2. 오를 때 77%, 떨어질 때 69%가 두 종목.</b> 상승기 3,972조 원 증가 중 3,070조 원, 폭락기 3,602조 원 감소 중 2,493조 원이 삼성전자(우선주 포함)·SK하이닉스에서 나왔습니다. 폭락기 감소 1위는 SK하이닉스(−1,352조 원, 37.5%), 2위 삼성전자(−1,069조 원, 29.7%)이고 3·4위도 SK스퀘어·삼성전기로 반도체와 묶인 종목이었습니다.</figcaption></figure>
+
+  <figure><img src="../figures/fig2_share.png" alt="삼성전자와 SK하이닉스의 코스피 시가총액 비중 추이">
+  <figcaption><b>쏠림의 크기.</b> 두 종목 비중은 연초 36.1%에서 고점 58.1%까지 올랐고, 폭락 뒤에도 47.7%로 연초보다 높습니다. 시장 전체 집중도(HHI)는 655에서 1,590으로 2.4배가 됐습니다.</figcaption></figure>
+
+  <figure><img src="../figures/fig1_index_ex2.png" alt="공식 코스피, 두 종목 제외 지수, 동일가중 지수 비교 선 차트">
+  <figcaption><b>H3. 두 종목을 빼도 크게 떨어졌다.</b> 두 종목 제외 지수는 상승기 +41%, 폭락기 −35%로 코스피(+116%, −48.5%)보다 작았지만 '절반 이하'는 아니었습니다. 반면 동일가중 지수는 상승기 +1%, 폭락기 −15%로 1년 내내 제자리에 가까웠습니다. 공식 '코스피200제외 지수'도 폭락기 −19.7%로 같은 방향입니다. 즉 낙폭은 <b>두 종목 → 반도체 연관 대형주 → 나머지 순</b>으로 작아졌습니다.</figcaption></figure>
+
+  <div class="two">
+    <figure><img src="../figures/fig4_drawdown.png" alt="세 지수의 고점 대비 하락률">
+    <figcaption>고점 대비 최대 낙폭은 코스피 −48%, 두 종목 제외 −41%, 동일가중 −31%입니다.</figcaption></figure>
+    <figure><img src="../figures/fig6_sector.png" alt="업종별 전기전자 상관과 폭락기 수익률 산점도">
+    <figcaption><b>H5.</b> 전기전자와 같이 움직인 업종일수록 더 떨어졌습니다(순위상관 −0.75). 제약 +12%, 운송·창고 +8.5% 등 4개 업종은 폭락기에 올랐습니다.</figcaption></figure>
+  </div>
+
+  <figure><img src="../figures/fig5_breadth.png" alt="상승기와 폭락기 종목별 수익률 분포와 등락 종목 누적선">
+  <figcaption><b>H4. 지수는 두 배, 보통 종목은 제자리.</b> 상승기에 코스피보다 더 오른 종목은 945개 중 36개(3.8%)였고 중앙값 수익률은 −8.9%였습니다. 매일 오른 종목 수에서 내린 종목 수를 뺀 누적선은 4월 29일 정점을 찍고 내려가, 지수 고점(6월 22일)보다 약 8주 먼저 꺾였습니다.</figcaption></figure>
+</section>
+
+<section>
+  <h2>6. 결과로 본 제안</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>대상</th><th>제안</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td class="k">시장 해설·보도</td><td>코스피 수익률과 함께 동일가중 또는 두 종목 제외 수익률을 나란히 보여 준다</td><td>상승기 코스피 +116%일 때 동일가중은 +1%. 지수 하나로는 '대부분 종목의 경험'이 가려짐</td></tr>
+      <tr><td class="k">위험 점검 지표</td><td>두 종목 비중과 HHI를 시장 위험 지표로 함께 추적한다</td><td>HHI가 2.4배로 커진 뒤 폭락기 시총 감소의 69%가 두 종목에서 나옴</td></tr>
+      <tr><td class="k">시장 폭 지표</td><td>등락 종목 누적선처럼 '몇 종목이 오르나'를 지수와 같이 본다</td><td>누적선이 지수 고점보다 약 8주 먼저 꺾임. 한 번의 사례라 일반화에는 추가 검증 필요</td></tr>
+      <tr><td class="k">후속 분석</td><td>외국인·기관 수급과 환율 자료를 붙여 하락의 '원인'을 본다</td><td>이 분석은 하락이 '어디서' 일어났는지만 분해함</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>7. 한계</h2>
+  <ul>
+    <li>시세 데이터만으로는 하락의 원인(메모리 업황, 외국인 매도, 금리 등)을 증명할 수 없습니다.</li>
+    <li>2026년 한 해, 한 번의 급등·폭락 사례입니다. 시장 폭이 먼저 꺾인 현상이 다른 시기에도 반복되는지는 확인하지 않았습니다.</li>
+    <li>업종 상관 분석은 업종 22개라 표본이 작고, 상관이 인과를 뜻하지는 않습니다.</li>
+    <li>동일가중 지수는 ±30% 밖 일간 등락률을 잘라 계산해 실제 투자 성과와 다를 수 있습니다.</li>
+  </ul>
+  <details>
+    <summary>분석에 쓴 방법 풀이</summary>
+    <dl>
+      <dt>시가총액 기여도</dt><dd>구간 처음과 끝에 모두 상장된 종목의 시총 변화를 코스피 전체 시총 변화로 나눈 값. 합계가 맞도록 신규 상장·상장폐지 효과를 따로 둠</dd>
+      <dt>HHI(허핀달-허쉬만 지수)</dt><dd>종목별 시총 비중을 제곱해 더한 값 × 10,000. 모든 종목이 같으면 0에 가깝고, 한 종목이 전부면 10,000</dd>
+      <dt>등락 종목 누적선</dt><dd>매일 (오른 종목 수 − 내린 종목 수)를 더해 간 선. 지수와 달리 종목마다 한 표</dd>
+      <dt>스피어만 순위상관</dt><dd>두 값의 순위가 같이 움직이는 정도(−1~1). 업종 수가 적고 극단값이 있어 피어슨 상관(−0.76)과 함께 확인</dd>
+    </dl>
+  </details>
+</section>
+
+<div class="foot">
+  <span class="sw" style="background:var(--blue)"></span>삼성전자(우선주 포함)·SK하이닉스 <span class="sw" style="background:var(--org);margin-left:10px"></span>나머지 코스피 종목 <span class="sw" style="background:var(--grn);margin-left:10px"></span>동일가중<br>
+  출처: 금융위원회 주식시세정보·지수시세정보(공공데이터포털, 공공누리 4유형). 분석 코드와 집계는 저장소의 scripts/, portfolio_data/에 있습니다. 투자 조언이 아닙니다.
+</div>
+</div>
+</body>
+</html>

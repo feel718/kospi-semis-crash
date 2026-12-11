@@ -1,0 +1,6 @@
+data/*.parquet
+data/*.csv
+__pycache__/
+.ipynb_checkpoints/
+.env
+data/_pages_*/

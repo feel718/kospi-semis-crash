@@ -1,0 +1,10 @@
+pandas
+pyarrow
+requests
+numpy
+scipy
+matplotlib
+nbformat
+nbconvert
+ipykernel
+weasyprint
