@@ -2,7 +2,7 @@
 
 > 금융위원회 주식시세·지수시세(공공데이터포털)로 2026년 코스피의 급등(+116%)과 폭락(−48%)을 종목·업종 단위로 분해한 개인 프로젝트
 
-**바로 보기:** [요약 PDF](코스피_반도체_쏠림과_폭락_분석_포트폴리오.pdf) · [분석 노트북](kospi_semis_crash.ipynb) · [웹 페이지 코드](page/index.html) · [데이터 수집 코드](scripts/collect_fsc.py)
+**바로 보기:** [분석 노트북](kospi_semis_crash.ipynb) · [웹 페이지 코드](page/index.html) · [데이터 수집 코드](scripts/collect_fsc.py)
 
 > 공개 시세 데이터로 시장 구조를 살펴본 분석이며, 특정 종목이나 업종의 매수·매도를 권하는 투자 조언이 아닙니다.
 
@@ -83,17 +83,15 @@ pip install -r requirements.txt
 export DATA_GO_KR_KEY=<공공데이터포털 인증키>   # 주식시세정보·지수시세정보 둘 다 활용신청 필요
 python scripts/collect_fsc.py 20251230 20261211          # data/ 에 원자료 저장(저장소에는 올리지 않음)
 python scripts/build_notebook.py && jupyter nbconvert --to notebook --execute --inplace kospi_semis_crash.ipynb
-python scripts/make_pdf.py                                 # NanumBarunGothic 글꼴 필요
 ```
 
 ## 폴더 구조
 ```
 ├── kospi_semis_crash.ipynb / .html   분석 노트북
-├── 코스피_반도체_쏠림과_폭락_분석_포트폴리오.pdf
 ├── page/index.html                   웹 페이지
 ├── figures/                          차트 6개
 ├── portfolio_data/                   집계 결과(CSV, stats.json)
-├── scripts/                          수집·노트북 생성·PDF 코드
+├── scripts/                          수집·노트북 생성 코드
 └── docs/analysis_plan.md             분석 설계
 ```
 
